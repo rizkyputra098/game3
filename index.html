@@ -1,0 +1,2719 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scratch & Survive: Love Challenge 💖</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --pink: #ff6b9d;
+        --pink-light: #ffb3d1;
+        --pink-pale: #fff0f6;
+        --purple: #c77dff;
+        --purple-dark: #7b2d8b;
+        --rose: #ff4d7d;
+        --cream: #fff5f8;
+        --text: #4a1942;
+        --shadow: rgba(255, 107, 157, 0.4);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Nunito", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #1a0025 0%,
+          #2d0040 40%,
+          #1a0035 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .bg-hearts {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .bg-heart {
+        position: absolute;
+        opacity: 0;
+        animation: floatHeart linear infinite;
+        font-size: 1.2rem;
+        filter: blur(0.5px);
+      }
+      @keyframes floatHeart {
+        0% {
+          transform: translateY(110vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.6;
+        }
+        90% {
+          opacity: 0.3;
+        }
+        100% {
+          transform: translateY(-20px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      .star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: white;
+        border-radius: 50%;
+        animation: twinkle ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.5);
+        }
+      }
+
+      #game-container {
+        position: relative;
+        z-index: 10;
+        width: min(480px, 95vw);
+      }
+
+      .screen {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+      .screen.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.12),
+          rgba(255, 255, 255, 0.05)
+        );
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 182, 213, 0.3);
+        border-radius: 28px;
+        padding: 36px 30px;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.4),
+          0 0 40px rgba(255, 107, 157, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(199, 125, 255, 0.08) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .title-main {
+        font-family: "Pacifico", cursive;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #ff9ec4, #ffb3d1, #c77dff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.3;
+        margin-bottom: 10px;
+        text-shadow: none;
+        filter: drop-shadow(0 2px 10px rgba(255, 107, 157, 0.5));
+      }
+
+      .subtitle {
+        font-size: 1rem;
+        color: rgba(255, 220, 240, 0.85);
+        margin-bottom: 24px;
+        line-height: 1.6;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 36px;
+        border-radius: 50px;
+        border: none;
+        cursor: pointer;
+        font-family: "Nunito", sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.4s;
+      }
+      .btn:hover::after {
+        left: 100%;
+      }
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #ff6b9d, #c77dff);
+        color: white;
+        box-shadow: 0 8px 25px rgba(255, 107, 157, 0.5);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 14px 35px rgba(255, 107, 157, 0.6);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 220, 240, 0.9);
+        border: 1px solid rgba(255, 182, 213, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+
+      /* ── Lives display: up to 5 hearts ── */
+      .lives-display {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+      }
+      .life-heart {
+        transition: all 0.3s;
+      }
+      .life-heart.lost {
+        filter: grayscale(1) opacity(0.35);
+        transform: scale(0.75);
+      }
+      .life-heart.shake {
+        animation: heartShake 0.5s ease;
+      }
+      /* +1 life pop animation */
+      .life-heart.gain {
+        animation: gainPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes heartShake {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(1.4) rotate(-10deg);
+        }
+        75% {
+          transform: scale(0.9) rotate(10deg);
+        }
+      }
+      @keyframes gainPop {
+        0% {
+          transform: scale(0.6);
+          opacity: 0.3;
+        }
+        60% {
+          transform: scale(1.35);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .level-badge {
+        display: inline-block;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.3),
+          rgba(199, 125, 255, 0.3)
+        );
+        border: 1px solid rgba(255, 182, 213, 0.4);
+        border-radius: 20px;
+        padding: 6px 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--pink-light);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .progress-wrap {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        height: 6px;
+        margin-bottom: 24px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--pink), var(--purple));
+        border-radius: 10px;
+        transition: width 0.6s ease;
+        box-shadow: 0 0 10px rgba(255, 107, 157, 0.6);
+      }
+
+      .success-msg {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.15),
+          rgba(199, 125, 255, 0.15)
+        );
+        border: 1px solid rgba(255, 182, 213, 0.3);
+        border-radius: 16px;
+        padding: 16px 20px;
+        font-size: 1rem;
+        color: rgba(255, 220, 240, 0.95);
+        line-height: 1.6;
+        margin: 16px 0;
+        animation: glowPulse 2s ease-in-out infinite;
+      }
+      @keyframes glowPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 15px rgba(255, 107, 157, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 25px rgba(255, 107, 157, 0.4);
+        }
+      }
+
+      /* ── LEVEL 1 ── */
+      .guess-instruction {
+        font-size: 0.95rem;
+        color: rgba(255, 220, 240, 0.8);
+        margin-bottom: 20px;
+      }
+      .guess-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin: 20px 0;
+      }
+      .guess-btn {
+        aspect-ratio: 1;
+        border-radius: 14px;
+        border: 1.5px solid rgba(255, 182, 213, 0.3);
+        background: rgba(255, 255, 255, 0.07);
+        color: white;
+        font-size: 1.3rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        font-family: "Nunito", sans-serif;
+      }
+      .guess-btn:hover:not(:disabled) {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.4),
+          rgba(199, 125, 255, 0.4)
+        );
+        border-color: var(--pink-light);
+        transform: scale(1.1);
+        box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+      }
+      .guess-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      .guess-btn.correct {
+        background: linear-gradient(135deg, #ff6b9d, #c77dff) !important;
+        transform: scale(1.15) !important;
+        box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
+      }
+      .guess-btn.wrong {
+        background: rgba(255, 80, 80, 0.3) !important;
+        border-color: rgba(255, 80, 80, 0.5) !important;
+        animation: wrongShake 0.4s ease;
+      }
+      @keyframes wrongShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+      .hint-text {
+        font-size: 1rem;
+        color: var(--pink-light);
+        font-weight: 700;
+        min-height: 28px;
+        transition: all 0.3s;
+      }
+
+      /* ── LEVEL 2 ── */
+      .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .mem-card {
+        aspect-ratio: 1;
+        perspective: 500px;
+        cursor: pointer;
+      }
+      .mem-card-inner {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 12px;
+      }
+      .mem-card.flipped .mem-card-inner {
+        transform: rotateY(180deg);
+      }
+      .mem-card.matched .mem-card-inner {
+        transform: rotateY(180deg);
+      }
+      .mem-card-front,
+      .mem-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+      }
+      .mem-card-front {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.2),
+          rgba(199, 125, 255, 0.2)
+        );
+        border: 1.5px solid rgba(255, 182, 213, 0.3);
+        color: var(--pink-light);
+        font-size: 1.3rem;
+      }
+      .mem-card-back {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.35),
+          rgba(199, 125, 255, 0.35)
+        );
+        border: 1.5px solid rgba(255, 182, 213, 0.5);
+        transform: rotateY(180deg);
+      }
+      .mem-card.matched .mem-card-back {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.5),
+          rgba(199, 125, 255, 0.5)
+        );
+        box-shadow: 0 0 15px rgba(255, 107, 157, 0.4);
+        animation: matchPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes matchPop {
+        0% {
+          transform: rotateY(180deg) scale(1);
+        }
+        50% {
+          transform: rotateY(180deg) scale(1.2);
+        }
+        100% {
+          transform: rotateY(180deg) scale(1);
+        }
+      }
+      .mem-pairs {
+        font-size: 0.9rem;
+        color: rgba(255, 220, 240, 0.7);
+        margin-bottom: 10px;
+      }
+
+      /* ── LEVEL 3 ── */
+      .scratch-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .scratch-box {
+        aspect-ratio: 1;
+        border-radius: 14px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.2),
+          rgba(199, 125, 255, 0.2)
+        );
+        border: 1.5px solid rgba(255, 182, 213, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .scratch-box:hover:not(.revealed) {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.35),
+          rgba(199, 125, 255, 0.35)
+        );
+        border-color: var(--pink-light);
+        transform: scale(1.05);
+      }
+      .scratch-box .hidden-icon {
+        font-size: 1.4rem;
+        color: rgba(255, 182, 213, 0.5);
+      }
+      .scratch-box.revealed {
+        cursor: default;
+        transform: none !important;
+      }
+      .scratch-box.safe {
+        background: linear-gradient(
+          135deg,
+          rgba(100, 220, 150, 0.25),
+          rgba(50, 200, 120, 0.25)
+        );
+        border-color: rgba(100, 220, 150, 0.5);
+        animation: safePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .scratch-box.bomb {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 80, 80, 0.35),
+          rgba(200, 50, 50, 0.35)
+        );
+        border-color: rgba(255, 100, 100, 0.5);
+        animation: bombShake 0.4s ease;
+      }
+      @keyframes safePop {
+        0% {
+          transform: scale(0.8);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes bombShake {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(1.2) rotate(-5deg);
+        }
+        75% {
+          transform: scale(0.9) rotate(5deg);
+        }
+      }
+      .scratch-info {
+        font-size: 0.9rem;
+        color: rgba(255, 220, 240, 0.75);
+        margin-bottom: 12px;
+      }
+      .scratch-progress-text {
+        font-size: 0.9rem;
+        color: var(--pink-light);
+        font-weight: 700;
+        margin-top: 8px;
+      }
+
+      /* ── LEVEL 4 ── */
+      .click-arena {
+        position: relative;
+        width: 100%;
+        height: 220px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1.5px solid rgba(255, 182, 213, 0.2);
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 16px 0;
+        cursor: crosshair;
+      }
+      .click-target {
+        position: absolute;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ff6b9d, #c77dff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(255, 107, 157, 0.6);
+        transition: transform 0.1s;
+        animation: targetPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes targetPop {
+        from {
+          transform: scale(0);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      .click-target:hover {
+        transform: scale(1.1);
+      }
+      .click-target:active {
+        transform: scale(0.9);
+      }
+      .click-score-display {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--pink-light);
+        margin: 8px 0;
+        font-family: "Pacifico", cursive;
+      }
+      .click-timer-bar {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .click-timer-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ff6b9d, #c77dff);
+        border-radius: 10px;
+        transition: width 0.1s linear;
+        box-shadow: 0 0 8px rgba(255, 107, 157, 0.5);
+      }
+      .click-info {
+        font-size: 0.9rem;
+        color: rgba(255, 220, 240, 0.7);
+        margin-bottom: 8px;
+      }
+
+      /* ── LEVEL 5 ── */
+      .quiz-question {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: rgba(255, 235, 250, 0.95);
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        line-height: 1.5;
+        border: 1px solid rgba(255, 182, 213, 0.2);
+      }
+      .quiz-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .quiz-opt {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1.5px solid rgba(255, 182, 213, 0.25);
+        border-radius: 12px;
+        padding: 12px 18px;
+        text-align: left;
+        color: rgba(255, 220, 240, 0.9);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s;
+        font-family: "Nunito", sans-serif;
+      }
+      .quiz-opt:hover:not(:disabled) {
+        background: rgba(255, 107, 157, 0.2);
+        border-color: rgba(255, 107, 157, 0.5);
+        transform: translateX(5px);
+      }
+      .quiz-opt.correct-ans {
+        background: rgba(100, 220, 150, 0.2);
+        border-color: rgba(100, 220, 150, 0.5);
+        color: #b3f0cb;
+      }
+      .quiz-opt.wrong-ans {
+        background: rgba(255, 80, 80, 0.2);
+        border-color: rgba(255, 80, 80, 0.4);
+        color: rgba(255, 160, 160, 0.9);
+      }
+      .quiz-counter {
+        font-size: 0.85rem;
+        color: rgba(255, 220, 240, 0.6);
+        margin-bottom: 10px;
+      }
+
+      /* floating hearts */
+      .float-heart {
+        position: fixed;
+        pointer-events: none;
+        z-index: 999;
+        font-size: 1.2rem;
+        animation: floatUp 1.2s ease-out forwards;
+      }
+      @keyframes floatUp {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-120px) scale(0.5);
+        }
+      }
+
+      .opening-hearts {
+        font-size: 2.5rem;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .opening-hearts span {
+        display: inline-block;
+        animation: heartBounce 1.2s ease-in-out infinite;
+      }
+      .opening-hearts span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .opening-hearts span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes heartBounce {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-10px) scale(1.2);
+        }
+      }
+
+      .win-stars {
+        font-size: 1.8rem;
+        margin: 10px 0;
+        animation: starSpin 2s linear infinite;
+      }
+      @keyframes starSpin {
+        0% {
+          filter: hue-rotate(0deg);
+        }
+        100% {
+          filter: hue-rotate(360deg);
+        }
+      }
+
+      .gameover-emoji {
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+        animation: cry 1.5s ease infinite;
+      }
+      @keyframes cry {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+
+      .final-confetti {
+        font-size: 2rem;
+        letter-spacing: 4px;
+        margin: 10px 0;
+        animation: confettiBounce 0.8s ease infinite alternate;
+      }
+      @keyframes confettiBounce {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.1) rotate(3deg);
+        }
+      }
+      .final-gift {
+        font-size: 4rem;
+        margin: 16px 0;
+        animation: giftPop 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        filter: drop-shadow(0 0 20px rgba(255, 107, 157, 0.8));
+      }
+      @keyframes giftPop {
+        0% {
+          transform: scale(0) rotate(-180deg);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+      .final-msg {
+        font-size: 1rem;
+        line-height: 1.8;
+        color: rgba(255, 235, 250, 0.95);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.15),
+          rgba(199, 125, 255, 0.15)
+        );
+        border: 1px solid rgba(255, 182, 213, 0.3);
+        border-radius: 18px;
+        padding: 20px;
+        margin: 16px 0;
+      }
+      .final-highlight {
+        font-size: 1.15rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ff9ec4, #c77dff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .level-transition {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse,
+          rgba(255, 107, 157, 0.4),
+          rgba(30, 0, 50, 0.95)
+        );
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Pacifico", cursive;
+        font-size: 2rem;
+        color: white;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s;
+      }
+      .level-transition.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-80px);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.9),
+          rgba(199, 125, 255, 0.9)
+        );
+        color: white;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        z-index: 2000;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        white-space: nowrap;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ── LEVEL 6: TEBAK EMOJI ── */
+      #emoji-display {
+        animation: emojiBounce 1.5s ease-in-out infinite;
+      }
+      @keyframes emojiBounce {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+      }
+
+      /* ── LEVEL 7: TANGKAP HATI ── */
+      .catch-arena {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1.5px solid rgba(255, 182, 213, 0.2);
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 8px 0;
+        cursor: default;
+      }
+      .falling-heart {
+        position: absolute;
+        font-size: 1.8rem;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.1s;
+        animation: fallDown linear forwards;
+      }
+      .falling-heart:hover {
+        transform: scale(1.2);
+      }
+      @keyframes fallDown {
+        from {
+          top: -40px;
+        }
+        to {
+          top: 220px;
+        }
+      }
+      .catch-score-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      /* ── LEVEL 8: PILIH AKU ── */
+      .choose-vs {
+        font-family: "Pacifico", cursive;
+        font-size: 1.1rem;
+        color: rgba(255, 182, 213, 0.5);
+        margin: 6px 0;
+      }
+      .choose-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 8px 0;
+      }
+      .choose-btn {
+        padding: 18px 10px;
+        border-radius: 18px;
+        border: 2px solid rgba(255, 182, 213, 0.3);
+        background: rgba(255, 255, 255, 0.07);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: "Nunito", sans-serif;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        line-height: 1.4;
+      }
+      .choose-btn:hover:not(:disabled) {
+        transform: scale(1.06);
+        background: rgba(255, 107, 157, 0.25);
+        border-color: var(--pink-light);
+        box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+      }
+      .choose-btn.me-btn {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.2),
+          rgba(199, 125, 255, 0.2)
+        );
+        border-color: rgba(255, 107, 157, 0.5);
+      }
+      .choose-btn.correct-choice {
+        background: linear-gradient(
+          135deg,
+          rgba(100, 220, 150, 0.3),
+          rgba(50, 200, 120, 0.3)
+        );
+        border-color: rgba(100, 220, 150, 0.6);
+      }
+      .choose-btn.wrong-choice {
+        background: rgba(255, 80, 80, 0.25);
+        border-color: rgba(255, 80, 80, 0.4);
+      }
+
+      /* ── LEVEL 9: SUSUN KATA ── */
+      .word-answer-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 48px;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1.5px dashed rgba(255, 182, 213, 0.3);
+        border-radius: 14px;
+        padding: 10px 12px;
+        margin-bottom: 4px;
+      }
+      .word-bank {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .word-chip {
+        background: rgba(255, 107, 157, 0.2);
+        border: 1.5px solid rgba(255, 182, 213, 0.4);
+        border-radius: 20px;
+        padding: 8px 16px;
+        color: rgba(255, 235, 250, 0.95);
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Nunito", sans-serif;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .word-chip:hover {
+        background: rgba(255, 107, 157, 0.4);
+        transform: scale(1.08);
+      }
+      .word-chip.placed {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 157, 0.4),
+          rgba(199, 125, 255, 0.4)
+        );
+        border-color: var(--pink-light);
+      }
+      .word-chip.used {
+        opacity: 0.3;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* ── LEVEL 10: KLIK AKU ── */
+      .klik-arena {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1.5px solid rgba(255, 182, 213, 0.2);
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 10px 0;
+      }
+      .klik-me-btn {
+        position: absolute;
+        padding: 14px 24px;
+        border-radius: 50px;
+        border: none;
+        background: linear-gradient(135deg, #ff6b9d, #c77dff);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: "Nunito", sans-serif;
+        box-shadow: 0 0 25px rgba(255, 107, 157, 0.6);
+        animation: klikPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        white-space: nowrap;
+      }
+      .klik-me-btn:active {
+        transform: scale(0.9);
+      }
+      @keyframes klikPop {
+        from {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .card {
+          padding: 28px 20px;
+        }
+        .title-main {
+          font-size: 1.6rem;
+        }
+        .memory-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+        }
+        .scratch-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+        }
+        .guess-grid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 8px;
+        }
+        .lives-display {
+          font-size: 1.2rem;
+          gap: 4px;
+        }
+        .choose-btn {
+          font-size: 0.9rem;
+          padding: 14px 8px;
+        }
+        .word-chip {
+          font-size: 0.85rem;
+          padding: 7px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <div id="game-container">
+      <!-- OPENING -->
+      <div class="screen active" id="screen-open">
+        <div class="card">
+          <div class="opening-hearts">
+            <span>💖</span><span>💕</span><span>💗</span>
+          </div>
+          <div class="title-main">Scratch &amp; Survive</div>
+          <div class="title-main" style="font-size: 1.3rem; margin-top: -8px">
+            Love Challenge 💖
+          </div>
+          <p class="subtitle" style="margin-top: 18px">
+            Aku punya sesuatu buat kamu… ✨<br />
+            <span style="font-size: 0.9rem; opacity: 0.8"
+              >Siap untuk menyelesaikan semua tantangan ini?</span
+            >
+          </p>
+          <div
+            style="
+              margin: 24px 0;
+              padding: 16px;
+              background: rgba(255, 255, 255, 0.06);
+              border-radius: 16px;
+              border: 1px solid rgba(255, 182, 213, 0.2);
+            "
+          >
+            <div
+              style="
+                font-size: 0.9rem;
+                color: var(--pink-light);
+                font-weight: 700;
+                margin-bottom: 10px;
+              "
+            >
+              🎮 10 Level Penuh Kejutan 🔥
+            </div>
+            <div
+              style="
+                font-size: 0.82rem;
+                color: rgba(255, 220, 240, 0.7);
+                line-height: 1.9;
+              "
+            >
+              🔹 Tebak Angka &nbsp;|&nbsp; 🃏 Memory Card &nbsp;|&nbsp; 💣
+              Hindari Bom<br />
+              ⚡ Klik Cepat &nbsp;|&nbsp; 💡 Quiz Cinta &nbsp;|&nbsp; 💭 Tebak
+              Emoji<br />
+              💖 Tangkap Hati &nbsp;|&nbsp; 😏 Pilih Aku &nbsp;|&nbsp; 💌 Susun
+              Kata &nbsp;|&nbsp; 😳 Klik Aku
+            </div>
+          </div>
+          <button
+            class="btn btn-primary"
+            onclick="startGame()"
+            style="width: 100%; font-size: 1.1rem; padding: 16px"
+          >
+            💖 START GAME 💖
+          </button>
+        </div>
+      </div>
+
+      <!-- LEVEL 1 -->
+      <div class="screen" id="screen-l1">
+        <div class="card">
+          <div class="level-badge">⭐ Level 1 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 10%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Tebak Angkaku 🔢
+          </div>
+          <p class="subtitle">
+            Aku lagi mikirin angka 1–10<br />Tebak dengan benar, ya~ 💭
+          </p>
+          <div class="lives-display" id="lives-l1"></div>
+          <p class="hint-text" id="hint-l1">Pilih angkamu! 👇</p>
+          <div class="guess-grid" id="guess-grid"></div>
+          <p
+            id="guess-feedback"
+            style="
+              font-size: 0.9rem;
+              color: rgba(255, 200, 220, 0.8);
+              min-height: 20px;
+              margin-top: 8px;
+            "
+          ></p>
+        </div>
+      </div>
+
+      <!-- LEVEL 2 -->
+      <div class="screen" id="screen-l2">
+        <div class="card">
+          <div class="level-badge">⭐⭐ Level 2 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 20%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">Memory Card 🃏</div>
+          <p class="subtitle">
+            Cocokkan pasangan kartu yang sama!<br />
+            <span style="font-size: 0.85rem; color: rgba(255, 220, 240, 0.7)"
+              >✨ Tiap pasangan benar = +1 nyawa (maks 5)</span
+            >
+          </p>
+          <div class="lives-display" id="lives-l2"></div>
+          <div class="mem-pairs" id="mem-pairs-info">Pasangan: 0 / 6</div>
+          <div class="memory-grid" id="memory-grid"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 3 -->
+      <div class="screen" id="screen-l3">
+        <div class="card">
+          <div class="level-badge">⭐⭐⭐ Level 3 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 30%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Hindari Bom! 💣
+          </div>
+          <p class="subtitle">
+            Buka kotak satu per satu…<br />Tapi hati-hati!
+            <span style="color: #ff9ec4; font-weight: 800"
+              >3 bom = langsung kalah! 💣</span
+            >
+          </p>
+          <div class="lives-display" id="lives-l3" style="display: none"></div>
+          <div class="scratch-info" id="scratch-info">
+            Buka kotak yang aman untuk menang! ✨
+          </div>
+          <div
+            id="bomb-counter"
+            style="font-size: 1.4rem; margin-bottom: 6px; letter-spacing: 6px"
+          >
+            💣💣💣
+          </div>
+          <div class="scratch-grid" id="scratch-grid"></div>
+          <div class="scratch-progress-text" id="scratch-progress">
+            Aman: 0 / 9
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 4 -->
+      <div class="screen" id="screen-l4">
+        <div class="card">
+          <div class="level-badge">⭐⭐⭐⭐ Level 4 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 40%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">Klik Cepat! ⚡</div>
+          <p class="subtitle">
+            Klik targetnya secepat mungkin!<br />Kumpulkan 50 klik dalam 15
+            detik~ 💨
+          </p>
+          <div class="lives-display" id="lives-l4" style="display: none"></div>
+          <p class="click-info">Waktu tersisa:</p>
+          <div class="click-timer-bar">
+            <div
+              class="click-timer-fill"
+              id="click-timer-fill"
+              style="width: 100%"
+            ></div>
+          </div>
+          <div class="click-score-display" id="click-score">0 / 10</div>
+          <div class="click-arena" id="click-arena">
+            <div
+              style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: rgba(255, 200, 220, 0.5);
+                font-size: 0.9rem;
+                text-align: center;
+              "
+              id="click-start-hint"
+            >
+              Tekan tombol di bawah untuk mulai!
+            </div>
+          </div>
+          <div class="btn-row">
+            <button
+              class="btn btn-primary"
+              id="click-start-btn"
+              onclick="startClickGame()"
+            >
+              ⚡ Mulai!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 5 -->
+      <div class="screen" id="screen-l5">
+        <div class="card">
+          <div class="level-badge">⭐⭐⭐⭐⭐ Level 5 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 50%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">Quiz Cinta 💡</div>
+          <p class="subtitle">
+            Setengah perjalanan! Jawab semua pertanyaannya~ 💕
+          </p>
+          <div class="lives-display" id="lives-l5"></div>
+          <div class="quiz-counter" id="quiz-counter">Soal 1 / 5</div>
+          <div class="quiz-question" id="quiz-q"></div>
+          <div class="quiz-options" id="quiz-opts"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 6 – TEBAK EMOJI -->
+      <div class="screen" id="screen-l6">
+        <div class="card">
+          <div class="level-badge">⭐⭐⭐⭐⭐⭐ Level 6 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 60%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">Tebak Emoji 💭</div>
+          <p class="subtitle">
+            Aku kirim pesan pakai emoji…<br />Bisa ngerti maksudnya nggak? 😏
+          </p>
+          <div class="lives-display" id="lives-l6"></div>
+          <div class="quiz-counter" id="emoji-counter">Soal 1 / 4</div>
+          <div
+            style="
+              font-size: 2.8rem;
+              margin: 12px 0;
+              letter-spacing: 6px;
+              filter: drop-shadow(0 0 10px rgba(255, 107, 157, 0.5));
+            "
+            id="emoji-display"
+          >
+            😍🍫🌙
+          </div>
+          <div class="quiz-options" id="emoji-opts"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 7 – TANGKAP HATI -->
+      <div class="screen" id="screen-l7">
+        <div class="card">
+          <div class="level-badge">⭐⭐⭐⭐⭐⭐⭐ Level 7 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 70%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Tangkap Hati 💖
+          </div>
+          <p class="subtitle">
+            Hati jatuh dari atas!<br />Tangkap sebanyak mungkin dalam 15 detik
+            🫳
+          </p>
+          <div class="catch-score-row">
+            <span
+              style="
+                color: var(--pink-light);
+                font-weight: 800;
+                font-size: 1.1rem;
+              "
+              >Tertangkap:
+            </span>
+            <span
+              class="click-score-display"
+              id="catch-score"
+              style="font-size: 1.4rem"
+              >0 / 15</span
+            >
+          </div>
+          <div class="click-timer-bar" style="margin: 6px 0 10px">
+            <div
+              class="click-timer-fill"
+              id="catch-timer-fill"
+              style="width: 100%"
+            ></div>
+          </div>
+          <div class="catch-arena" id="catch-arena">
+            <div
+              style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: rgba(255, 200, 220, 0.5);
+                font-size: 0.9rem;
+                text-align: center;
+              "
+              id="catch-start-hint"
+            >
+              Tekan tombol untuk mulai!
+            </div>
+          </div>
+          <div class="btn-row">
+            <button
+              class="btn btn-primary"
+              id="catch-start-btn"
+              onclick="startCatchGame()"
+            >
+              💖 Mulai!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 8 – PILIH AKU ATAU -->
+      <div class="screen" id="screen-l8">
+        <div class="card">
+          <div class="level-badge">⭐×8 Level 8 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 80%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Pilih Aku atau… 😏
+          </div>
+          <p class="subtitle">
+            Pilih yang paling penting buat kamu…<br /><span
+              style="font-size: 0.85rem; opacity: 0.8"
+              >(jawaban benar cuma satu 😆)</span
+            >
+          </p>
+          <div class="lives-display" id="lives-l8"></div>
+          <div class="quiz-counter" id="choose-counter">Ronde 1 / 5</div>
+          <div class="choose-vs" id="choose-vs">vs</div>
+          <div class="choose-grid" id="choose-grid"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 9 – SUSUN KATA CINTA -->
+      <div class="screen" id="screen-l9">
+        <div class="card">
+          <div class="level-badge">⭐×9 Level 9 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 90%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Susun Kata Cinta 💌
+          </div>
+          <p class="subtitle">
+            Kata-katanya diacak…<br />Susun jadi kalimat yang bener ya! 🥰
+          </p>
+          <div class="lives-display" id="lives-l9"></div>
+          <div class="quiz-counter" id="word-counter">Kalimat 1 / 3</div>
+          <div class="word-answer-row" id="word-answer"></div>
+          <div
+            style="
+              font-size: 0.8rem;
+              color: rgba(255, 220, 240, 0.5);
+              margin: 4px 0 10px;
+            "
+          >
+            ↑ Kalimatmu
+          </div>
+          <div class="word-bank" id="word-bank"></div>
+          <button
+            class="btn btn-secondary"
+            onclick="resetWordAnswer()"
+            style="margin-top: 12px; font-size: 0.85rem; padding: 10px 20px"
+          >
+            🔄 Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- LEVEL 10 – KLIK AKU CEPAT -->
+      <div class="screen" id="screen-l10">
+        <div class="card">
+          <div class="level-badge">🏆 Level 10 of 10</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: 100%"></div>
+          </div>
+          <div class="title-main" style="font-size: 1.5rem">
+            Klik Aku Cepat! 😳
+          </div>
+          <p class="subtitle">
+            Level TERAKHIR! Klik tombolnya 30x sebelum waktu habis!<br /><span
+              style="color: #ff9ec4; font-weight: 800"
+              >Jangan sampai aku kabur! 😆💖</span
+            >
+          </p>
+          <div class="click-timer-bar" style="margin: 8px 0">
+            <div
+              class="click-timer-fill"
+              id="klik-timer-fill"
+              style="width: 100%"
+            ></div>
+          </div>
+          <div class="click-score-display" id="klik-score">0 / 30</div>
+          <div class="klik-arena" id="klik-arena">
+            <div
+              style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: rgba(255, 200, 220, 0.5);
+                font-size: 0.9rem;
+                text-align: center;
+              "
+              id="klik-start-hint"
+            >
+              Tekan mulai dulu ya! 😘
+            </div>
+          </div>
+          <div class="btn-row">
+            <button
+              class="btn btn-primary"
+              id="klik-start-btn"
+              onclick="startKlikGame()"
+            >
+              😳 Mulai Kejar!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="screen" id="screen-success">
+        <div class="card">
+          <div style="font-size: 3rem; margin-bottom: 12px">🎉</div>
+          <div class="title-main" style="font-size: 1.6rem" id="success-title">
+            Level Clear!
+          </div>
+          <div class="success-msg" id="success-quote"></div>
+          <div class="btn-row">
+            <button
+              class="btn btn-primary"
+              id="next-level-btn"
+              onclick="goNextLevel()"
+            >
+              Level Berikutnya ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="screen" id="screen-gameover">
+        <div class="card">
+          <div class="gameover-emoji">💔</div>
+          <div class="title-main" style="font-size: 1.6rem">Game Over…</div>
+          <div class="success-msg" style="margin: 16px 0">
+            Nggak apa-apa kalau kalah di game ini…<br />
+            yang penting kamu nggak pernah kalah di hatiku 💖<br />
+            <strong>Aku tetap pilih kamu, selalu 🤍</strong>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="retryLevel()">
+              🔁 Coba Lagi
+            </button>
+            <button class="btn btn-secondary" onclick="goHome()">
+              🏠 Kembali
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL -->
+      <div class="screen" id="screen-final">
+        <div class="card">
+          <div class="final-confetti">🎊🎉💖🎉🎊</div>
+          <div class="title-main" style="font-size: 1.7rem">LUAR BIASA! 🏆</div>
+          <div class="final-gift">🎁</div>
+          <div class="final-msg">
+            Kamu berhasil menyelesaikan <strong>semua level</strong>…<br />
+            dari awal sampai akhir 💖<br /><br />
+            Jujur, ini bukan cuma game…<br />
+            <span class="final-highlight"
+              >tapi cara aku nunjukin kalau aku sayang kamu 🤍</span
+            ><br /><br />
+            Dan sekarang… waktunya kamu ambil hadiahmu 😏✨<br />
+            Silahkan chat aku sekarang dan kamu boleh minta<br />
+            <strong style="font-size: 1.1rem">1 permintaan bebas 💕</strong
+            ><br />
+            <span style="font-size: 0.95rem; color: #ffb3d1"
+              >(aku serius… apapun itu 😳❤️)</span
+            >
+          </div>
+          <div class="win-stars">✨💖✨💕✨💗✨</div>
+          <button
+            class="btn btn-primary"
+            onclick="goHome()"
+            style="width: 100%; margin-top: 10px"
+          >
+            🏠 Main Lagi dari Awal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="level-transition" id="level-transition">
+      <div id="transition-text">💖</div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // ==========================================
+      // GAME STATE
+      // ==========================================
+      const MAX_LIVES = 5; // ← max nyawa
+      let currentLevel = 1;
+      let lives = MAX_LIVES; // ← mulai dengan 5 nyawa
+      let gameActive = false;
+
+      const levelMessages = {
+        1: "Kamu berhasil… tapi sebenarnya, dari awal kamu sudah menang di hatiku 💖",
+        2: "Ingatan kamu tajam… tapi aku harap kamu juga selalu ingat aku 😚💞",
+        3: "Kamu berhasil melewati semuanya… sama kayak aku yang selalu bertahan buat kamu 💖",
+        4: "Refleks kamu cepat… tapi perasaanku ke kamu lebih cepat lagi 💓",
+        5: "Kamu ngerti aku… dan aku ngerti kamu. Makanya kita cocok 💞",
+        6: "Kamu ngerti aku banget ya… sama kayak aku yang selalu ngerti perasaan kamu 💞",
+        7: "Banyak banget hati yang kamu tangkap… tapi hati aku cuma satu, dan itu buat kamu 💕",
+        8: "Yess kamu pilih aku 😳💖 aku juga selalu pilih kamu, tanpa ragu",
+        9: "Iyaa… aku sayang kamu 💖 dan itu nggak akan berubah",
+        10: "Cepet banget kamu ngejar aku 😳 jangan cuma di game ya… di dunia nyata juga 😆💖",
+      };
+
+      // ==========================================
+      // BACKGROUND
+      // ==========================================
+      function initBackground() {
+        const container = document.getElementById("bgHearts");
+        const emojis = ["💖", "💕", "💗", "💓", "✨", "🌸", "💝", "💞"];
+        for (let i = 0; i < 60; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.animationDuration = 2 + Math.random() * 3 + "s";
+          star.style.animationDelay = Math.random() * 3 + "s";
+          container.appendChild(star);
+        }
+        for (let i = 0; i < 15; i++) {
+          const h = document.createElement("div");
+          h.className = "bg-heart";
+          h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          h.style.left = Math.random() * 100 + "%";
+          h.style.animationDuration = 8 + Math.random() * 12 + "s";
+          h.style.animationDelay = Math.random() * 10 + "s";
+          h.style.fontSize = 0.8 + Math.random() * 1.2 + "rem";
+          container.appendChild(h);
+        }
+      }
+
+      function spawnFloatingHearts(x, y, count = 5) {
+        const emojis = ["💖", "💕", "✨", "💗", "🌸"];
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement("div");
+          h.className = "float-heart";
+          h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          h.style.left = x + (Math.random() - 0.5) * 60 + "px";
+          h.style.top = y + "px";
+          h.style.animationDelay = Math.random() * 0.3 + "s";
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 1500);
+        }
+      }
+
+      // ==========================================
+      // UI HELPERS
+      // ==========================================
+      function showScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        const s = document.getElementById(id);
+        if (s) s.classList.add("active");
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2500);
+      }
+
+      /** Render up to MAX_LIVES hearts, filled = livesCount */
+      function renderLives(containerId, livesCount) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = "";
+        for (let i = 0; i < MAX_LIVES; i++) {
+          const h = document.createElement("span");
+          h.className = "life-heart" + (i >= livesCount ? " lost" : "");
+          h.textContent = "❤️";
+          el.appendChild(h);
+        }
+      }
+
+      /** Lose 1 life. Returns false if dead. */
+      function loseLife(containerId) {
+        lives--;
+        renderLives(containerId, lives);
+        const hearts = document.querySelectorAll(`#${containerId} .life-heart`);
+        const target = hearts[lives];
+        if (target) {
+          target.classList.add("shake");
+          setTimeout(() => target.classList.remove("shake"), 500);
+        }
+        if (lives <= 0) {
+          setTimeout(() => showGameOver(), 800);
+          return false;
+        }
+        return true;
+      }
+
+      /** Gain 1 life (max MAX_LIVES). */
+      function gainLife(containerId) {
+        if (lives >= MAX_LIVES) {
+          showToast("Nyawa sudah penuh! 💖×5");
+          return;
+        }
+        lives++;
+        renderLives(containerId, lives);
+        // Animate the newly filled heart
+        const hearts = document.querySelectorAll(`#${containerId} .life-heart`);
+        const gained = hearts[lives - 1];
+        if (gained) {
+          gained.classList.add("gain");
+          setTimeout(() => gained.classList.remove("gain"), 600);
+        }
+        showToast("💖 +1 Nyawa! (" + lives + "/" + MAX_LIVES + ")");
+      }
+
+      function showTransition(text, callback) {
+        const el = document.getElementById("level-transition");
+        document.getElementById("transition-text").textContent = text;
+        el.classList.add("show");
+        setTimeout(() => {
+          el.classList.remove("show");
+          if (callback) callback();
+        }, 1200);
+      }
+
+      function showSuccess(level) {
+        document.getElementById("success-title").textContent =
+          "💖 Level " + level + " Clear!";
+        document.getElementById("success-quote").textContent =
+          levelMessages[level];
+        showScreen("screen-success");
+        spawnFloatingHearts(window.innerWidth / 2, window.innerHeight / 2, 12);
+      }
+
+      function showGameOver() {
+        showScreen("screen-gameover");
+      }
+
+      function goNextLevel() {
+        currentLevel++;
+        if (currentLevel > 10) {
+          showScreen("screen-final");
+          spawnFloatingHearts(
+            window.innerWidth / 2,
+            window.innerHeight / 2,
+            25,
+          );
+          return;
+        }
+        lives = MAX_LIVES;
+        showTransition("Level " + currentLevel + " 💕", () =>
+          initLevel(currentLevel),
+        );
+      }
+
+      function retryLevel() {
+        lives = MAX_LIVES;
+        showTransition("Coba lagi ya! 💪", () => initLevel(currentLevel));
+      }
+
+      function goHome() {
+        currentLevel = 1;
+        lives = MAX_LIVES;
+        showScreen("screen-open");
+      }
+
+      function startGame() {
+        currentLevel = 1;
+        lives = MAX_LIVES;
+        showTransition("Level 1 💖", () => initLevel(1));
+      }
+
+      function initLevel(level) {
+        lives = MAX_LIVES;
+        if (level === 1) initLevel1();
+        else if (level === 2) initLevel2();
+        else if (level === 3) initLevel3();
+        else if (level === 4) initLevel4();
+        else if (level === 5) initLevel5();
+        else if (level === 6) initLevel6();
+        else if (level === 7) initLevel7();
+        else if (level === 8) initLevel8();
+        else if (level === 9) initLevel9();
+        else if (level === 10) initLevel10();
+      }
+
+      // ==========================================
+      // LEVEL 1: TEBAK ANGKA
+      // ==========================================
+      let targetNumber = 0;
+
+      function initLevel1() {
+        targetNumber = Math.floor(Math.random() * 10) + 1;
+        lives = MAX_LIVES;
+        renderLives("lives-l1", lives);
+        document.getElementById("hint-l1").textContent = "Pilih angkamu! 👇";
+        document.getElementById("guess-feedback").textContent = "";
+        const grid = document.getElementById("guess-grid");
+        grid.innerHTML = "";
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement("button");
+          btn.className = "guess-btn";
+          btn.textContent = i;
+          btn.onclick = () => handleGuess(i, btn);
+          grid.appendChild(btn);
+        }
+        showScreen("screen-l1");
+      }
+
+      function handleGuess(num, btn) {
+        if (num === targetNumber) {
+          btn.classList.add("correct");
+          document.getElementById("hint-l1").textContent =
+            "🎉 Betul! Angkanya " + targetNumber + "!";
+          document.getElementById("guess-feedback").textContent = "";
+          document
+            .querySelectorAll(".guess-btn")
+            .forEach((b) => (b.disabled = true));
+          spawnFloatingHearts(
+            btn.getBoundingClientRect().left + 25,
+            btn.getBoundingClientRect().top,
+            8,
+          );
+          setTimeout(() => showSuccess(1), 1000);
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          const alive = loseLife("lives-l1");
+          if (!alive) return;
+          document.getElementById("hint-l1").textContent =
+            num < targetNumber
+              ? "📈 Terlalu kecil! Coba lebih besar~"
+              : "📉 Terlalu besar! Coba lebih kecil~";
+          document.getElementById("guess-feedback").textContent =
+            "Sisa " + lives + " kesempatan lagi 💪";
+        }
+      }
+
+      // ==========================================
+      // LEVEL 2: MEMORY CARD  (+1 life per match)
+      // ==========================================
+      let flippedCards = [];
+      let matchedPairs = 0;
+      let canFlip = true;
+
+      const memEmojis = ["🌸", "💖", "🦋", "✨", "🍓", "🌙"];
+
+      function initLevel2() {
+        lives = MAX_LIVES;
+        matchedPairs = 0;
+        flippedCards = [];
+        canFlip = true;
+        renderLives("lives-l2", lives);
+        document.getElementById("mem-pairs-info").textContent =
+          "Pasangan: 0 / 6";
+
+        let cards = [...memEmojis, ...memEmojis].sort(
+          () => Math.random() - 0.5,
+        );
+
+        const grid = document.getElementById("memory-grid");
+        grid.innerHTML = "";
+        cards.forEach((emoji, i) => {
+          const card = document.createElement("div");
+          card.className = "mem-card";
+          card.innerHTML = `
+      <div class="mem-card-inner">
+        <div class="mem-card-front">💗</div>
+        <div class="mem-card-back">${emoji}</div>
+      </div>`;
+          card.dataset.idx = i;
+          card.dataset.emoji = emoji;
+          card.onclick = () => flipCard(card);
+          grid.appendChild(card);
+        });
+        showScreen("screen-l2");
+      }
+
+      function flipCard(card) {
+        if (!canFlip) return;
+        if (
+          card.classList.contains("flipped") ||
+          card.classList.contains("matched")
+        )
+          return;
+        card.classList.add("flipped");
+        flippedCards.push(card);
+        if (flippedCards.length === 2) {
+          canFlip = false;
+          setTimeout(checkMemMatch, 700);
+        }
+      }
+
+      function checkMemMatch() {
+        const [a, b] = flippedCards;
+        if (a.dataset.emoji === b.dataset.emoji) {
+          // ✅ Match!
+          a.classList.add("matched");
+          b.classList.add("matched");
+          matchedPairs++;
+          document.getElementById("mem-pairs-info").textContent =
+            "Pasangan: " + matchedPairs + " / 6";
+          gainLife("lives-l2"); // ← +1 nyawa setiap pasangan cocok
+          spawnFloatingHearts(window.innerWidth / 2, window.innerHeight / 2, 5);
+          flippedCards = [];
+          canFlip = true;
+          if (matchedPairs === 6) setTimeout(() => showSuccess(2), 500);
+        } else {
+          // ❌ No match
+          a.classList.remove("flipped");
+          b.classList.remove("flipped");
+          flippedCards = [];
+          canFlip = true;
+          const alive = loseLife("lives-l2");
+          if (!alive) return;
+          showToast("Salah pasangan! -1 ❤️");
+        }
+      }
+
+      // ==========================================
+      // LEVEL 3: SCRATCH / BOMB
+      // ==========================================
+      let safeCount = 0;
+      let revealedCount = 0;
+      let bombHits = 0; // ← jumlah bom yang sudah dikena
+      const TOTAL_BOXES = 12;
+      const BOMB_COUNT = 3;
+      const SAFE_NEEDED = 9;
+      let bombPositions = [];
+
+      function initLevel3() {
+        lives = MAX_LIVES;
+        safeCount = 0;
+        revealedCount = 0;
+        bombHits = 0;
+        renderLives("lives-l3", lives);
+        bombPositions = [];
+        while (bombPositions.length < BOMB_COUNT) {
+          const pos = Math.floor(Math.random() * TOTAL_BOXES);
+          if (!bombPositions.includes(pos)) bombPositions.push(pos);
+        }
+        document.getElementById("scratch-info").textContent =
+          "Buka kotak yang aman untuk menang! ✨";
+        document.getElementById("scratch-progress").textContent = "Aman: 0 / 9";
+        document.getElementById("bomb-counter").textContent = "💣💣💣"; // 3 bom tersisa
+        const grid = document.getElementById("scratch-grid");
+        grid.innerHTML = "";
+        for (let i = 0; i < TOTAL_BOXES; i++) {
+          const box = document.createElement("div");
+          box.className = "scratch-box";
+          box.innerHTML = '<span class="hidden-icon">❓</span>';
+          box.dataset.idx = i;
+          box.onclick = () => scratchBox(box, i);
+          grid.appendChild(box);
+        }
+        showScreen("screen-l3");
+      }
+
+      function scratchBox(box, idx) {
+        if (box.classList.contains("revealed")) return;
+        box.classList.add("revealed");
+        revealedCount++;
+        if (bombPositions.includes(idx)) {
+          box.classList.add("bomb");
+          box.innerHTML = "💣";
+          bombHits++;
+
+          // Update bomb counter display (cross out one bomb)
+          const remaining = BOMB_COUNT - bombHits;
+          const counterEl = document.getElementById("bomb-counter");
+          counterEl.textContent =
+            "💣".repeat(remaining) + "💀".repeat(bombHits);
+
+          if (bombHits >= BOMB_COUNT) {
+            // Kena 3 bom → langsung kalah
+            showToast("3 Bom!!! 💣💣💣 GAME OVER! 😱");
+            setTimeout(() => showGameOver(), 1000);
+          } else {
+            showToast("Kena bom " + bombHits + "/3 💣 Hati-hati!");
+          }
+        } else {
+          box.classList.add("safe");
+          box.innerHTML = "💖";
+          safeCount++;
+          document.getElementById("scratch-progress").textContent =
+            "Aman: " + safeCount + " / 9";
+          spawnFloatingHearts(
+            box.getBoundingClientRect().left + 25,
+            box.getBoundingClientRect().top,
+            3,
+          );
+          if (safeCount >= SAFE_NEEDED) setTimeout(() => showSuccess(3), 500);
+        }
+      }
+
+      // ==========================================
+      // LEVEL 4: KLIK CEPAT
+      // ==========================================
+      let clickScore = 0;
+      let clickTimer = null;
+      let clickTimeLeft = 15;
+      let clickGameRunning = false;
+      const CLICK_TARGET = 50;
+
+      function initLevel4() {
+        lives = MAX_LIVES;
+        clickScore = 0;
+        clickTimeLeft = 15;
+        clickGameRunning = false;
+        document.getElementById("click-score").textContent = "0 / 50";
+        document.getElementById("click-timer-fill").style.width = "100%";
+        document.getElementById("click-start-hint").style.display = "block";
+        document.getElementById("click-start-btn").style.display =
+          "inline-block";
+        const arena = document.getElementById("click-arena");
+        arena.querySelectorAll(".click-target").forEach((t) => t.remove());
+        showScreen("screen-l4");
+      }
+
+      function startClickGame() {
+        if (clickGameRunning) return;
+        clickGameRunning = true;
+        clickScore = 0;
+        clickTimeLeft = 15;
+        document.getElementById("click-start-btn").style.display = "none";
+        document.getElementById("click-start-hint").style.display = "none";
+        document.getElementById("click-score").textContent = "0 / 50";
+        spawnTarget();
+        clickTimer = setInterval(() => {
+          clickTimeLeft -= 0.1;
+          const pct = (clickTimeLeft / 15) * 100;
+          document.getElementById("click-timer-fill").style.width =
+            Math.max(0, pct) + "%";
+          if (clickTimeLeft <= 0) {
+            clearInterval(clickTimer);
+            clickGameRunning = false;
+            document
+              .getElementById("click-arena")
+              .querySelectorAll(".click-target")
+              .forEach((t) => t.remove());
+            if (clickScore >= CLICK_TARGET) {
+              showSuccess(4);
+            } else {
+              showToast(
+                "Waktunya habis! 😅 Kurang " +
+                  (CLICK_TARGET - clickScore) +
+                  " lagi!",
+              );
+              setTimeout(() => showGameOver(), 1200);
+            }
+          }
+        }, 100);
+      }
+
+      function spawnTarget() {
+        if (!clickGameRunning) return;
+        const arena = document.getElementById("click-arena");
+        arena.querySelectorAll(".click-target").forEach((t) => t.remove());
+        const arenaRect = arena.getBoundingClientRect();
+        const maxX = arenaRect.width - 60;
+        const maxY = arenaRect.height - 60;
+        const x = 10 + Math.random() * maxX;
+        const y = 10 + Math.random() * maxY;
+        const target = document.createElement("div");
+        target.className = "click-target";
+        target.textContent = "💖";
+        target.style.left = x + "px";
+        target.style.top = y + "px";
+        target.onclick = (e) => {
+          if (!clickGameRunning) return;
+          clickScore++;
+          document.getElementById("click-score").textContent =
+            clickScore + " / 50";
+          spawnFloatingHearts(e.clientX, e.clientY, 4);
+          if (clickScore >= CLICK_TARGET) {
+            clearInterval(clickTimer);
+            clickGameRunning = false;
+            arena.querySelectorAll(".click-target").forEach((t) => t.remove());
+            setTimeout(() => showSuccess(4), 400);
+            return;
+          }
+          spawnTarget();
+        };
+        arena.appendChild(target);
+        setTimeout(() => {
+          if (target.parentNode && clickGameRunning) spawnTarget();
+        }, 2000);
+      }
+
+      // ==========================================
+      // LEVEL 5: QUIZ
+      // ==========================================
+      const quizData = [
+        {
+          q: "Kalau kamu sedang sedih, hal pertama yang ingin kamu lakukan adalah…",
+          opts: [
+            "Cari teman cerita 💬",
+            "Dengerin musik 🎵",
+            "Makan yang enak 🍜",
+            "Tidur dulu aja 😴",
+          ],
+          ans: null,
+        },
+        {
+          q: "Warna apa yang paling cocok menggambarkan perasaanmu sekarang?",
+          opts: [
+            "Pink 🌸 (bahagia)",
+            "Biru 💙 (tenang)",
+            "Merah ❤️ (semangat)",
+            "Ungu 💜 (misterius)",
+          ],
+          ans: null,
+        },
+        {
+          q: "Dari semua level yang sudah kamu mainkan, mana yang paling seru?",
+          opts: [
+            "Tebak Angka 🔢",
+            "Memory Card 🃏",
+            "Hindari Bom 💣",
+            "Klik Cepat ⚡",
+          ],
+          ans: null,
+        },
+        {
+          q: "Kalau bisa pergi ke mana saja sama aku, kamu mau ke…",
+          opts: ["Pantai 🏖️", "Pegunungan 🏔️", "Kafe cozy ☕", "Theme Park 🎡"],
+          ans: null,
+        },
+        {
+          q: "Satu kata yang menggambarkan perasaanmu setelah main game ini? 💖",
+          opts: [
+            "Happy banget! 😊",
+            "Terharu 🥺",
+            "Senyum-senyum 😄",
+            "Mau minta hadiahnya! 😏",
+          ],
+          ans: null,
+        },
+      ];
+
+      let quizIdx = 0;
+
+      function initLevel5() {
+        lives = MAX_LIVES;
+        quizIdx = 0;
+        renderLives("lives-l5", lives);
+        showScreen("screen-l5");
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const q = quizData[quizIdx];
+        document.getElementById("quiz-counter").textContent =
+          "Soal " + (quizIdx + 1) + " / " + quizData.length;
+        document.getElementById("quiz-q").textContent = q.q;
+        const optsEl = document.getElementById("quiz-opts");
+        optsEl.innerHTML = "";
+        q.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-opt";
+          btn.textContent = opt;
+          btn.onclick = () => handleQuizAnswer(i, btn);
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(idx, btn) {
+        document
+          .querySelectorAll(".quiz-opt")
+          .forEach((b) => (b.disabled = true));
+        btn.classList.add("correct-ans");
+        spawnFloatingHearts(
+          btn.getBoundingClientRect().left + 50,
+          btn.getBoundingClientRect().top,
+          5,
+        );
+        showToast("Jawaban yang bagus! 💖");
+        setTimeout(() => {
+          quizIdx++;
+          if (quizIdx >= quizData.length) showSuccess(5);
+          else renderQuiz();
+        }, 1200);
+      }
+
+      // ==========================================
+      // LEVEL 6: TEBAK EMOJI
+      // ==========================================
+      const emojiQuestions = [
+        {
+          emojis: "😍🍫🌙",
+          question: "Artinya apa?",
+          opts: [
+            "Aku sayang kamu malam-malam sambil makan coklat 😆",
+            "Aku lapar malam ini 🌙",
+            "Malam mingguan yuk! 🎉",
+            "Kamu manis kayak coklat 🍫",
+          ],
+          ans: 0,
+        },
+        {
+          emojis: "❤️🏠🔒",
+          question: "Ini artinya…",
+          opts: [
+            "Aku mau pulang ke rumah",
+            "Kamu adalah rumah dan tempatku berlabuh 💖",
+            "Tolong kunci pintu rumahnya",
+            "Aku suka arsitektur 😄",
+          ],
+          ans: 1,
+        },
+        {
+          emojis: "🌙⭐💌",
+          question: "Pesan apa ini?",
+          opts: [
+            "Aku kirim surat untuk bintang",
+            "Malam minggu ada meteor shower!",
+            "Tiap malam aku mikirin kamu 💕",
+            "Langit malam ini indah banget",
+          ],
+          ans: 2,
+        },
+        {
+          emojis: "🫀💥😳",
+          question: "Maksudnya apa nih?",
+          opts: [
+            "Aku kaget ada sesuatu",
+            "Jantungku berdegup kencang tiap lihat kamu 😍",
+            "Aku habis olahraga keras",
+            "Ada yang meledak di hatiku",
+          ],
+          ans: 1,
+        },
+      ];
+
+      let emojiIdx = 0;
+
+      function initLevel6() {
+        lives = MAX_LIVES;
+        emojiIdx = 0;
+        renderLives("lives-l6", lives);
+        showScreen("screen-l6");
+        renderEmojiQuestion();
+      }
+
+      function renderEmojiQuestion() {
+        const q = emojiQuestions[emojiIdx];
+        document.getElementById("emoji-counter").textContent =
+          "Soal " + (emojiIdx + 1) + " / " + emojiQuestions.length;
+        document.getElementById("emoji-display").textContent = q.emojis;
+        const optsEl = document.getElementById("emoji-opts");
+        optsEl.innerHTML = "";
+        q.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-opt";
+          btn.textContent = opt;
+          btn.onclick = () => handleEmojiAnswer(i, btn, q.ans);
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function handleEmojiAnswer(idx, btn, correct) {
+        document
+          .querySelectorAll("#emoji-opts .quiz-opt")
+          .forEach((b) => (b.disabled = true));
+        if (idx === correct) {
+          btn.classList.add("correct-ans");
+          spawnFloatingHearts(
+            btn.getBoundingClientRect().left + 50,
+            btn.getBoundingClientRect().top,
+            5,
+          );
+          showToast("Betul! Kamu ngerti aku~ 💖");
+        } else {
+          btn.classList.add("wrong-ans");
+          document
+            .querySelectorAll("#emoji-opts .quiz-opt")
+            [correct].classList.add("correct-ans");
+          const alive = loseLife("lives-l6");
+          if (!alive) return;
+          showToast(
+            "Yah belum tepat 😜 tapi gapapa, aku ajarin pelan-pelan 💖",
+          );
+        }
+        setTimeout(() => {
+          emojiIdx++;
+          if (emojiIdx >= emojiQuestions.length) showSuccess(6);
+          else renderEmojiQuestion();
+        }, 1300);
+      }
+
+      // ==========================================
+      // LEVEL 7: TANGKAP HATI
+      // ==========================================
+      let catchScore = 0;
+      let catchTimer = null;
+      let catchTimeLeft = 15;
+      let catchRunning = false;
+      let catchFallTimers = [];
+      const CATCH_TARGET = 15;
+
+      function initLevel7() {
+        lives = MAX_LIVES;
+        catchScore = 0;
+        catchTimeLeft = 15;
+        catchRunning = false;
+        catchFallTimers.forEach((t) => clearTimeout(t));
+        catchFallTimers = [];
+        document.getElementById("catch-score").textContent =
+          "0 / " + CATCH_TARGET;
+        document.getElementById("catch-timer-fill").style.width = "100%";
+        document.getElementById("catch-start-hint").style.display = "block";
+        document.getElementById("catch-start-btn").style.display =
+          "inline-block";
+        const arena = document.getElementById("catch-arena");
+        arena.querySelectorAll(".falling-heart").forEach((h) => h.remove());
+        showScreen("screen-l7");
+      }
+
+      function startCatchGame() {
+        if (catchRunning) return;
+        catchRunning = true;
+        document.getElementById("catch-start-btn").style.display = "none";
+        document.getElementById("catch-start-hint").style.display = "none";
+        spawnFallingHeart();
+        catchTimer = setInterval(() => {
+          catchTimeLeft -= 0.1;
+          document.getElementById("catch-timer-fill").style.width =
+            Math.max(0, (catchTimeLeft / 15) * 100) + "%";
+          if (catchTimeLeft <= 0) {
+            clearInterval(catchTimer);
+            catchRunning = false;
+            catchFallTimers.forEach((t) => clearTimeout(t));
+            document
+              .getElementById("catch-arena")
+              .querySelectorAll(".falling-heart")
+              .forEach((h) => h.remove());
+            if (catchScore >= CATCH_TARGET) showSuccess(7);
+            else {
+              showToast("Kurang cepat 😆 tapi hatiku tetap jatuh ke kamu! 💖");
+              setTimeout(showGameOver, 1200);
+            }
+          }
+        }, 100);
+      }
+
+      function spawnFallingHeart() {
+        if (!catchRunning) return;
+        const arena = document.getElementById("catch-arena");
+        const hearts = ["💖", "💕", "💗", "💓", "💝"];
+        const h = document.createElement("div");
+        h.className = "falling-heart";
+        h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        const maxX = arena.clientWidth - 40;
+        h.style.left = 10 + Math.random() * maxX + "px";
+        const dur = 1.8 + Math.random() * 1.4;
+        h.style.animationDuration = dur + "s";
+        h.onclick = (e) => {
+          if (!catchRunning) return;
+          h.remove();
+          catchScore++;
+          document.getElementById("catch-score").textContent =
+            catchScore + " / " + CATCH_TARGET;
+          spawnFloatingHearts(e.clientX, e.clientY, 4);
+          if (catchScore >= CATCH_TARGET) {
+            clearInterval(catchTimer);
+            catchRunning = false;
+            document
+              .getElementById("catch-arena")
+              .querySelectorAll(".falling-heart")
+              .forEach((x) => x.remove());
+            setTimeout(() => showSuccess(7), 400);
+          }
+        };
+        arena.appendChild(h);
+        // Remove if not caught
+        const t = setTimeout(() => {
+          if (h.parentNode) h.remove();
+        }, dur * 1000);
+        catchFallTimers.push(t);
+        // Spawn next heart after short delay
+        const next = setTimeout(spawnFallingHeart, 600 + Math.random() * 400);
+        catchFallTimers.push(next);
+      }
+
+      // ==========================================
+      // LEVEL 8: PILIH AKU ATAU
+      // ==========================================
+      const chooseRounds = [
+        { me: "Aku ❤️", other: "Game 🎮" },
+        { me: "Aku ❤️", other: "Tidur 😴" },
+        { me: "Aku ❤️", other: "Makan 🍜" },
+        { me: "Aku ❤️", other: "HP kamu 📱" },
+        { me: "Aku ❤️", other: "Netflix 🎬" },
+      ];
+      let chooseIdx = 0;
+
+      function initLevel8() {
+        lives = MAX_LIVES;
+        chooseIdx = 0;
+        renderLives("lives-l8", lives);
+        showScreen("screen-l8");
+        renderChooseRound();
+      }
+
+      function renderChooseRound() {
+        const r = chooseRounds[chooseIdx];
+        document.getElementById("choose-counter").textContent =
+          "Ronde " + (chooseIdx + 1) + " / " + chooseRounds.length;
+        const grid = document.getElementById("choose-grid");
+        grid.innerHTML = "";
+        // Randomize position of "me" button
+        const meFirst = Math.random() > 0.5;
+        const items = meFirst
+          ? [
+              { label: r.me, isMe: true },
+              { label: r.other, isMe: false },
+            ]
+          : [
+              { label: r.other, isMe: false },
+              { label: r.me, isMe: true },
+            ];
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "choose-btn" + (item.isMe ? " me-btn" : "");
+          btn.textContent = item.label;
+          btn.onclick = () => handleChoose(item.isMe, btn, grid);
+          grid.appendChild(btn);
+        });
+      }
+
+      function handleChoose(isMe, btn, grid) {
+        grid
+          .querySelectorAll(".choose-btn")
+          .forEach((b) => (b.disabled = true));
+        if (isMe) {
+          btn.classList.add("correct-choice");
+          spawnFloatingHearts(
+            btn.getBoundingClientRect().left + 50,
+            btn.getBoundingClientRect().top,
+            6,
+          );
+          showToast("Pilihan yang tepat! 😳💖");
+        } else {
+          btn.classList.add("wrong-choice");
+          // Highlight the me button
+          grid.querySelectorAll(".choose-btn").forEach((b) => {
+            if (b.classList.contains("me-btn"))
+              b.classList.add("correct-choice");
+          });
+          const alive = loseLife("lives-l8");
+          if (!alive) return;
+          showToast("Kok bukan aku 😤 ulang lagi sampai kamu sadar 😜💞");
+        }
+        setTimeout(() => {
+          chooseIdx++;
+          if (chooseIdx >= chooseRounds.length) showSuccess(8);
+          else renderChooseRound();
+        }, 1200);
+      }
+
+      // ==========================================
+      // LEVEL 9: SUSUN KATA CINTA
+      // ==========================================
+      const wordSentences = [
+        { words: ["aku", "sayang", "kamu"], sentence: "aku sayang kamu" },
+        {
+          words: ["kamu", "adalah", "segalanya", "bagiku"],
+          sentence: "kamu adalah segalanya bagiku",
+        },
+        {
+          words: ["aku", "selalu", "ada", "buat", "kamu"],
+          sentence: "aku selalu ada buat kamu",
+        },
+      ];
+      let wordIdx = 0;
+      let wordAnswer = [];
+      let wordUsed = [];
+
+      function initLevel9() {
+        lives = MAX_LIVES;
+        wordIdx = 0;
+        renderLives("lives-l9", lives);
+        showScreen("screen-l9");
+        renderWordGame();
+      }
+
+      function renderWordGame() {
+        const s = wordSentences[wordIdx];
+        wordAnswer = [];
+        wordUsed = new Array(s.words.length).fill(false);
+        document.getElementById("word-counter").textContent =
+          "Kalimat " + (wordIdx + 1) + " / " + wordSentences.length;
+        renderWordDisplay();
+        // Shuffle words for bank
+        const shuffled = [...s.words].sort(() => Math.random() - 0.5);
+        const bank = document.getElementById("word-bank");
+        bank.innerHTML = "";
+        shuffled.forEach((w, i) => {
+          const chip = document.createElement("button");
+          chip.className = "word-chip";
+          chip.textContent = w;
+          chip.dataset.word = w;
+          chip.dataset.bankIdx = i;
+          chip.onclick = () => addWordToAnswer(chip, w, i);
+          bank.appendChild(chip);
+        });
+      }
+
+      function renderWordDisplay() {
+        const ansRow = document.getElementById("word-answer");
+        ansRow.innerHTML = "";
+        if (wordAnswer.length === 0) {
+          ansRow.innerHTML =
+            '<span style="color:rgba(255,182,213,0.3);font-size:0.85rem;">ketuk kata di bawah untuk menyusun...</span>';
+          return;
+        }
+        wordAnswer.forEach((w, i) => {
+          const chip = document.createElement("button");
+          chip.className = "word-chip placed";
+          chip.textContent = w;
+          chip.onclick = () => removeWordFromAnswer(i);
+          ansRow.appendChild(chip);
+        });
+      }
+
+      function addWordToAnswer(chip, word, bankIdx) {
+        if (chip.classList.contains("used")) return;
+        chip.classList.add("used");
+        wordAnswer.push(word);
+        wordUsed[bankIdx] = true;
+        renderWordDisplay();
+        // Auto-check when all words placed
+        const s = wordSentences[wordIdx];
+        if (wordAnswer.length === s.words.length) {
+          setTimeout(checkWordAnswer, 400);
+        }
+      }
+
+      function removeWordFromAnswer(ansIdx) {
+        const removed = wordAnswer.splice(ansIdx, 1)[0];
+        // Re-enable corresponding bank chip
+        const bank = document.getElementById("word-bank");
+        bank.querySelectorAll(".word-chip").forEach((chip) => {
+          if (
+            chip.dataset.word === removed &&
+            chip.classList.contains("used")
+          ) {
+            chip.classList.remove("used");
+            return; // only remove one instance
+          }
+        });
+        renderWordDisplay();
+      }
+
+      function resetWordAnswer() {
+        const s = wordSentences[wordIdx];
+        wordAnswer = [];
+        wordUsed = new Array(s.words.length).fill(false);
+        document
+          .getElementById("word-bank")
+          .querySelectorAll(".word-chip")
+          .forEach((c) => c.classList.remove("used"));
+        renderWordDisplay();
+      }
+
+      function checkWordAnswer() {
+        const s = wordSentences[wordIdx];
+        const typed = wordAnswer.join(" ");
+        // disable bank
+        document
+          .getElementById("word-bank")
+          .querySelectorAll(".word-chip")
+          .forEach((c) => (c.disabled = true));
+        document
+          .getElementById("word-answer")
+          .querySelectorAll(".word-chip")
+          .forEach((c) => (c.disabled = true));
+        if (typed === s.sentence) {
+          spawnFloatingHearts(window.innerWidth / 2, window.innerHeight / 2, 8);
+          showToast("Benar! 💖 " + s.sentence);
+          setTimeout(() => {
+            wordIdx++;
+            if (wordIdx >= wordSentences.length) showSuccess(9);
+            else renderWordGame();
+          }, 1200);
+        } else {
+          const alive = loseLife("lives-l9");
+          if (!alive) return;
+          showToast('Masih salah 😆 sini aku bisikin: "' + s.sentence + '" 💕');
+          setTimeout(() => renderWordGame(), 1500);
+        }
+      }
+
+      // ==========================================
+      // LEVEL 10: KLIK AKU CEPAT
+      // ==========================================
+      let klikScore = 0;
+      let klikTimer = null;
+      let klikTimeLeft = 20;
+      let klikRunning = false;
+      const KLIK_TARGET = 30;
+
+      function initLevel10() {
+        lives = MAX_LIVES;
+        klikScore = 0;
+        klikTimeLeft = 20;
+        klikRunning = false;
+        document.getElementById("klik-score").textContent =
+          "0 / " + KLIK_TARGET;
+        document.getElementById("klik-timer-fill").style.width = "100%";
+        document.getElementById("klik-start-hint").style.display = "block";
+        document.getElementById("klik-start-btn").style.display =
+          "inline-block";
+        document
+          .getElementById("klik-arena")
+          .querySelectorAll(".klik-me-btn")
+          .forEach((b) => b.remove());
+        showScreen("screen-l10");
+      }
+
+      function startKlikGame() {
+        if (klikRunning) return;
+        klikRunning = true;
+        document.getElementById("klik-start-btn").style.display = "none";
+        document.getElementById("klik-start-hint").style.display = "none";
+        spawnKlikBtn();
+        klikTimer = setInterval(() => {
+          klikTimeLeft -= 0.1;
+          document.getElementById("klik-timer-fill").style.width =
+            Math.max(0, (klikTimeLeft / 20) * 100) + "%";
+          if (klikTimeLeft <= 0) {
+            clearInterval(klikTimer);
+            klikRunning = false;
+            document
+              .getElementById("klik-arena")
+              .querySelectorAll(".klik-me-btn")
+              .forEach((b) => b.remove());
+            if (klikScore >= KLIK_TARGET) showSuccess(10);
+            else {
+              showToast("Kurang cepat 😜 nanti aku kabur loh! 😆💞");
+              setTimeout(showGameOver, 1200);
+            }
+          }
+        }, 100);
+      }
+
+      function spawnKlikBtn() {
+        if (!klikRunning) return;
+        const arena = document.getElementById("klik-arena");
+        arena.querySelectorAll(".klik-me-btn").forEach((b) => b.remove());
+        const labels = [
+          "KLIK AKU 😳",
+          "SINI DONG 💖",
+          "KEJAR AKU 😏",
+          "TANGKAP! 💕",
+          "AKU DISINI 😘",
+        ];
+        const btn = document.createElement("button");
+        btn.className = "klik-me-btn";
+        btn.textContent = labels[Math.floor(Math.random() * labels.length)];
+        const maxX = arena.clientWidth - 140;
+        const maxY = arena.clientHeight - 50;
+        btn.style.left = 10 + Math.random() * maxX + "px";
+        btn.style.top = 10 + Math.random() * maxY + "px";
+        btn.onclick = (e) => {
+          if (!klikRunning) return;
+          klikScore++;
+          document.getElementById("klik-score").textContent =
+            klikScore + " / " + KLIK_TARGET;
+          spawnFloatingHearts(e.clientX, e.clientY, 3);
+          if (klikScore >= KLIK_TARGET) {
+            clearInterval(klikTimer);
+            klikRunning = false;
+            arena.querySelectorAll(".klik-me-btn").forEach((b) => b.remove());
+            setTimeout(() => showSuccess(10), 300);
+            return;
+          }
+          spawnKlikBtn();
+        };
+        arena.appendChild(btn);
+        // Move after 1.5s if not clicked
+        setTimeout(() => {
+          if (btn.parentNode && klikRunning) spawnKlikBtn();
+        }, 1500);
+      }
+
+      // ==========================================
+      // INIT
+      // ==========================================
+      initBackground();
+    </script>
+  </body>
+</html>
